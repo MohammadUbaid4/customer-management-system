@@ -1,0 +1,50 @@
+
+package com.example.customermanagement.service;
+
+import com.example.customermanagement.entity.Customer;
+import com.example.customermanagement.repository.CustomerRepository;
+import org.springframework.stereotype.Service;
+
+import java.util.List;
+import java.util.Optional;
+
+@Service
+public class CustomerService {
+
+    private final CustomerRepository customerRepository;
+
+    public CustomerService(CustomerRepository customerRepository) {
+        this.customerRepository = customerRepository;
+    }
+
+    // Add customer
+    public Customer saveCustomer(Customer customer) {
+        return customerRepository.save(customer);
+    }
+
+    // Get all customers
+    public List<Customer> getAllCustomers() {
+        return customerRepository.findAll();
+    }
+
+    // Get customer by ID
+    public Optional<Customer> getCustomerById(Long id) {
+        return customerRepository.findById(id);
+    }
+
+    // Update customer
+    public Customer updateCustomer(Long id, Customer customer) {
+        Customer existingCustomer = customerRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Customer not found"));
+
+        existingCustomer.setName(customer.getName());
+        existingCustomer.setEmail(customer.getEmail());
+
+        return customerRepository.save(existingCustomer);
+    }
+
+    // Delete customer
+    public void deleteCustomer(Long id) {
+        customerRepository.deleteById(id);
+    }
+}
