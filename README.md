@@ -1,29 +1,35 @@
 # Customer Management System
 
-A simple RESTful CRUD application built using **Spring Boot, Spring Data JPA, and MySQL** to manage customer records.
-
-## Project Overview
-
-The Customer Management System allows users to create, retrieve, update, and delete customer records through REST APIs.
-
-This project demonstrates the implementation of layered architecture in Spring Boot and database integration using Spring Data JPA.
+A RESTful Customer Management System developed using Java, Spring Boot, Spring Data JPA, and MySQL. This project performs CRUD operations and includes custom exception handling and input validation.
 
 ## Technologies Used
 
 - Java 21
 - Spring Boot
-- Spring Web
 - Spring Data JPA
 - Hibernate
 - MySQL
 - Maven
 - Postman
-- IntelliJ IDEA
+
+## Features
+
+- Add a new customer
+- Retrieve all customers
+- Retrieve a customer by ID
+- Update customer details
+- Delete a customer
+- Custom exception handling
+- Input validation
+- Structured error responses
 
 ## Project Structure
 
 ```text
 src/main/java/com/example/customermanagement/
+│
+├── controller/
+│   └── CustomerController.java
 │
 ├── entity/
 │   └── Customer.java
@@ -34,89 +40,115 @@ src/main/java/com/example/customermanagement/
 ├── service/
 │   └── CustomerService.java
 │
-├── controller/
-│   └── CustomerController.java
+├── exception/
+│   ├── CustomerNotFoundException.java
+│   └── GlobalExceptionHandler.java
 │
 └── CustomermanagementApplication.java
 ```
 
 ## Database Configuration
 
-Database Name: `customer_management`
+Create a MySQL database:
 
-Table Name: `customers`
+```sql
+CREATE DATABASE customer_management;
+```
 
-| Column | Data Type |
-|---|---|
-| id | BIGINT (Primary Key) |
-| name | VARCHAR |
-| email | VARCHAR |
+Configure your database connection in:
 
-## REST API Endpoints
+`src/main/resources/application.properties`
 
-Base URL: `http://localhost:8080/api/customers`
+Use your own local database credentials. Do not publish passwords or other secrets in GitHub.
 
-| HTTP Method | Endpoint | Description |
+## API Endpoints
+
+Base URL:
+
+```text
+http://localhost:8080/api/customers
+```
+
+| Method | Endpoint | Description |
 |---|---|---|
-| POST | `/api/customers` | Add a new customer |
-| GET | `/api/customers` | Retrieve all customers |
-| GET | `/api/customers/{id}` | Retrieve customer by ID |
-| PUT | `/api/customers/{id}` | Update customer details |
-| DELETE | `/api/customers/{id}` | Delete a customer |
+| POST | `/api/customers` | Add customer |
+| GET | `/api/customers` | Get all customers |
+| GET | `/api/customers/{id}` | Get customer by ID |
+| PUT | `/api/customers/{id}` | Update customer |
+| DELETE | `/api/customers/{id}` | Delete customer |
 
-## Sample JSON Request
+## Sample Request
+
+**POST** `/api/customers`
 
 ```json
 {
-  "name": "Rahul",
-  "email": "rahul@gmail.com"
+  "name": "Ubaid",
+  "email": "ubaid@example.com"
 }
 ```
 
-## How to Run the Project
+## Input Validation
 
-1. Clone the repository.
-2. Open the project in IntelliJ IDEA.
-3. Create a MySQL database named `customer_management`.
-4. Configure your MySQL username and password in `application.properties`.
-5. Run `CustomermanagementApplication.java`.
-6. Use Postman to test the REST API endpoints.
+- Customer name cannot be blank.
+- Email cannot be blank.
+- Email must have a valid format.
 
-## Application Configuration
+Invalid input returns HTTP `400 Bad Request`.
 
-Configure `src/main/resources/application.properties`:
+## Custom Exception Handling
 
-```properties
-spring.datasource.url=jdbc:mysql://localhost:3306/customer_management
-spring.datasource.username=root
-spring.datasource.password=YOUR_MYSQL_PASSWORD
+The project uses:
 
-spring.jpa.hibernate.ddl-auto=update
-spring.jpa.show-sql=true
+- `CustomerNotFoundException` for customers that do not exist.
+- `GlobalExceptionHandler` using `@RestControllerAdvice` to handle exceptions centrally.
+
+### Sample Error Response
+
+```json
+{
+  "error": "Customer Not Found",
+  "message": "Customer not found with id: 100"
+}
 ```
 
-**Note:** Replace the password placeholder with your local MySQL password. Do not commit real database credentials to GitHub.
+### HTTP Status Codes
 
-## Features
+| Status Code | Description |
+|---|---|
+| 200 | OK |
+| 201 | Created |
+| 400 | Bad Request – Validation Failed |
+| 404 | Not Found – Customer Not Found |
+| 500 | Internal Server Error |
 
-- Create customer records
-- Retrieve all customers
-- Retrieve customers by ID
-- Update existing customer information
-- Delete customer records
-- MySQL database integration
-- RESTful API architecture
+## How to Run
+
+1. Clone the repository:
+
+```bash
+git clone https://github.com/MohammadUbaid4/customer-management-system.git
+```
+
+2. Open the project in IntelliJ IDEA.
+3. Configure your MySQL database.
+4. Run the Spring Boot application.
+5. Test the APIs using Postman.
 
 ## Testing
 
-All five CRUD operations were tested successfully using Postman.
+The REST APIs can be tested using Postman.
+
+Test cases include:
+- Creating a customer
+- Retrieving customers
+- Updating customer details
+- Deleting a customer
+- Testing invalid input
+- Testing customer not found errors
 
 ## Author
 
-**Mohammad Ubaid**
+Mohammad Ubaid
 
 GitHub: https://github.com/MohammadUbaid4
-
----
-
-*This project was developed as a practical learning project to understand Spring Boot REST API development and database integration.*
