@@ -31,11 +31,12 @@ public class CustomerController {
     }
 
     // Get customer by ID
+
     @GetMapping("/{id}")
     public Customer getCustomerById(@PathVariable Long id) {
-        return customerService.getCustomerById(id)
-                .orElseThrow(() -> new RuntimeException("Customer not found"));
+        return customerService.getCustomerById(id);
     }
+
 
     // Update customer
     @PutMapping("/{id}")

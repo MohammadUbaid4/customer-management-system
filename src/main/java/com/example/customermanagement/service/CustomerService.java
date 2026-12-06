@@ -2,6 +2,7 @@
 package com.example.customermanagement.service;
 
 import com.example.customermanagement.entity.Customer;
+import com.example.customermanagement.exception.CustomerNotFoundException;
 import com.example.customermanagement.repository.CustomerRepository;
 import org.springframework.stereotype.Service;
 
@@ -28,8 +29,14 @@ public class CustomerService {
     }
 
     // Get customer by ID
-    public Optional<Customer> getCustomerById(Long id) {
-        return customerRepository.findById(id);
+
+    public Customer getCustomerById(Long id) {
+        return customerRepository.findById(id)
+                .orElseThrow(() ->
+                        new CustomerNotFoundException(
+                                "Customer not found with id: " + id
+                        )
+                );
     }
 
     // Update customer

@@ -1,4 +1,3 @@
-
 package com.example.customermanagement.entity;
 
 import jakarta.persistence.*;
@@ -12,7 +11,6 @@ public class Customer {
     private Long id;
 
     private String name;
-
     private String email;
 
     public Customer() {
