@@ -1,16 +1,22 @@
 # Customer Management System
 
-A RESTful Customer Management System developed using Java, Spring Boot, Spring Data JPA, and MySQL. This project performs CRUD operations and includes custom exception handling and input validation.
+A RESTful Customer Management System developed using Java 21, Spring Boot 4.2.0, Spring Data JPA, Hibernate, and MySQL.
+
+This project performs CRUD operations and includes custom exception handling, input validation, and automated integration testing.
 
 ## Technologies Used
 
 - Java 21
-- Spring Boot
+- Spring Boot 4.2.0
 - Spring Data JPA
 - Hibernate
 - MySQL
+- H2 Database
 - Maven
+- JUnit 5
+- RestTestClient
 - Postman
+- IntelliJ IDEA
 
 ## Features
 
@@ -20,31 +26,37 @@ A RESTful Customer Management System developed using Java, Spring Boot, Spring D
 - Update customer details
 - Delete a customer
 - Custom exception handling
+- Centralized error responses
 - Input validation
-- Structured error responses
+- Automated integration testing
+- H2 in-memory database for testing
 
 ## Project Structure
 
 ```text
-src/main/java/com/example/customermanagement/
+src/
+├── main/
+│   ├── java/com/example/customermanagement/
+│   │   ├── controller/
+│   │   │   └── CustomerController.java
+│   │   ├── entity/
+│   │   │   └── Customer.java
+│   │   ├── repository/
+│   │   │   └── CustomerRepository.java
+│   │   ├── service/
+│   │   │   └── CustomerService.java
+│   │   ├── exception/
+│   │   │   ├── CustomerNotFoundException.java
+│   │   │   └── GlobalExceptionHandler.java
+│   │   └── CustomermanagementApplication.java
+│   └── resources/
+│       └── application.properties
 │
-├── controller/
-│   └── CustomerController.java
-│
-├── entity/
-│   └── Customer.java
-│
-├── repository/
-│   └── CustomerRepository.java
-│
-├── service/
-│   └── CustomerService.java
-│
-├── exception/
-│   ├── CustomerNotFoundException.java
-│   └── GlobalExceptionHandler.java
-│
-└── CustomermanagementApplication.java
+└── test/
+    ├── java/com/example/customermanagement/
+    │   └── CustomermanagementApplicationTests.java
+    └── resources/
+        └── application.properties
 ```
 
 ## Database Configuration
@@ -59,7 +71,17 @@ Configure your database connection in:
 
 `src/main/resources/application.properties`
 
-Use your own local database credentials. Do not publish passwords or other secrets in GitHub.
+Use your own local database credentials. Do not publish passwords or other secrets on GitHub.
+
+### Test Database
+
+Integration tests use an H2 in-memory database instead of the main MySQL database.
+
+Test configuration is stored separately in:
+
+`src/test/resources/application.properties`
+
+This allows tests to run without modifying your main MySQL database.
 
 ## API Endpoints
 
@@ -90,6 +112,8 @@ http://localhost:8080/api/customers
 
 ## Input Validation
 
+The project uses Jakarta Bean Validation.
+
 - Customer name cannot be blank.
 - Email cannot be blank.
 - Email must have a valid format.
@@ -117,10 +141,33 @@ The project uses:
 | Status Code | Description |
 |---|---|
 | 200 | OK |
-| 201 | Created |
 | 400 | Bad Request – Validation Failed |
 | 404 | Not Found – Customer Not Found |
 | 500 | Internal Server Error |
+
+## Integration Testing
+
+The project includes automated integration tests for the `CustomerController`.
+
+Testing technologies:
+
+- `@SpringBootTest` with `RANDOM_PORT`
+- `RestTestClient` for HTTP requests
+- JUnit 5 for test execution
+- H2 in-memory database for test isolation
+
+### Test Cases
+
+The integration test class verifies:
+
+1. Creating a customer using POST.
+2. Retrieving all customers using GET.
+3. Retrieving a customer by ID.
+4. Updating customer details using PUT.
+5. Deleting a customer using DELETE.
+6. Verifying that a deleted customer returns HTTP 404.
+
+The tests also verify HTTP status codes and response body values.
 
 ## How to Run
 
@@ -135,20 +182,25 @@ git clone https://github.com/MohammadUbaid4/customer-management-system.git
 4. Run the Spring Boot application.
 5. Test the APIs using Postman.
 
-## Testing
+### Run Integration Tests
 
-The REST APIs can be tested using Postman.
+Using IntelliJ IDEA:
 
-Test cases include:
-- Creating a customer
-- Retrieving customers
-- Updating customer details
-- Deleting a customer
-- Testing invalid input
-- Testing customer not found errors
+- Open `CustomermanagementApplicationTests.java`.
+- Click the Run icon beside the test class.
+
+Or use Maven:
+
+```bash
+mvn test
+```
 
 ## Author
 
-Mohammad Ubaid
+**Mohammad Ubaid**
 
 GitHub: https://github.com/MohammadUbaid4
+
+## GitHub Repository
+
+https://github.com/MohammadUbaid4/customer-management-system
