@@ -1,20 +1,23 @@
 # Customer Management System
 
-A RESTful Customer Management System developed using Java 21, Spring Boot 4.2.0, Spring Data JPA, Hibernate, and MySQL.
+A RESTful Customer Management System developed using Java 21, Spring Boot 4.2.0, Spring Data JPA, Hibernate, MySQL, and Spring Security.
 
-This project performs CRUD operations and includes custom exception handling, input validation, and automated integration testing.
+This project performs CRUD operations and includes custom exception handling, input validation, automated integration testing, and Role-Based Access Control (RBAC).
 
 ## Technologies Used
 
 - Java 21
 - Spring Boot 4.2.0
+- Spring Web
 - Spring Data JPA
+- Spring Security
 - Hibernate
 - MySQL
 - H2 Database
 - Maven
 - JUnit 5
 - RestTestClient
+- BCrypt Password Encoder
 - Postman
 - IntelliJ IDEA
 
@@ -30,6 +33,9 @@ This project performs CRUD operations and includes custom exception handling, in
 - Input validation
 - Automated integration testing
 - H2 in-memory database for testing
+- HTTP Basic Authentication
+- Role-Based Access Control (RBAC)
+- BCrypt password encryption
 
 ## Project Structure
 
@@ -37,6 +43,8 @@ This project performs CRUD operations and includes custom exception handling, in
 src/
 ├── main/
 │   ├── java/com/example/customermanagement/
+│   │   ├── config/
+│   │   │   └── SecurityConfig.java
 │   │   ├── controller/
 │   │   │   └── CustomerController.java
 │   │   ├── entity/
@@ -87,9 +95,7 @@ This allows tests to run without modifying your main MySQL database.
 
 Base URL:
 
-```text
-http://localhost:8080/api/customers
-```
+`http://localhost:8080/api/customers`
 
 | Method | Endpoint | Description |
 |---|---|---|
@@ -98,6 +104,71 @@ http://localhost:8080/api/customers
 | GET | `/api/customers/{id}` | Get customer by ID |
 | PUT | `/api/customers/{id}` | Update customer |
 | DELETE | `/api/customers/{id}` | Delete customer |
+
+## Role-Based Access Control (RBAC)
+
+The application uses Spring Security to implement role-based authorization.
+
+HTTP Basic Authentication is required to access the customer APIs.
+
+### User Roles
+
+The application currently supports two roles:
+
+**USER**
+- Can retrieve all customers.
+- Can retrieve a customer by ID.
+- Can create new customers.
+- Can update customer details.
+- Cannot delete customers.
+
+**ADMIN**
+- Can retrieve all customers.
+- Can retrieve a customer by ID.
+- Can create new customers.
+- Can update customer details.
+- Can delete customers.
+
+### Access Control Matrix
+
+| Operation | USER | ADMIN |
+|---|---|---|
+| GET all customers | Allowed | Allowed |
+| GET customer by ID | Allowed | Allowed |
+| POST customer | Allowed | Allowed |
+| PUT customer | Allowed | Allowed |
+| DELETE customer | Denied | Allowed |
+
+### Security Implementation
+
+- Spring Security protects all API endpoints.
+- HTTP Basic Authentication is used for authentication.
+- `@EnableMethodSecurity` enables method-level security.
+- `@PreAuthorize` restricts access based on user roles.
+- `BCryptPasswordEncoder` encrypts passwords.
+- `SecurityFilterChain` configures HTTP security.
+- CSRF is disabled for this API testing setup.
+
+### Demo Credentials
+
+The current implementation uses in-memory authentication.
+
+| Role | Username | Password |
+|---|---|---|
+| USER | `user` | `user123` |
+| ADMIN | `admin` | `admin123` |
+
+These credentials are for local development and testing only. Do not use these demo credentials in production.
+
+### Postman Security Testing
+
+The following access-control scenarios were verified using Postman:
+
+| Test | Expected Result | Verified Result |
+|---|---|---|
+| USER GET customers | 200 OK | 200 OK |
+| USER DELETE customer | 403 Forbidden | 403 Forbidden |
+| ADMIN DELETE customer | 200 OK | 200 OK |
 
 ## Sample Request
 
@@ -142,6 +213,8 @@ The project uses:
 |---|---|
 | 200 | OK |
 | 400 | Bad Request – Validation Failed |
+| 401 | Unauthorized – Authentication Required |
+| 403 | Forbidden – Insufficient Permissions |
 | 404 | Not Found – Customer Not Found |
 | 500 | Internal Server Error |
 
@@ -158,7 +231,7 @@ Testing technologies:
 
 ### Test Cases
 
-The integration test class verifies:
+The existing integration test class verifies:
 
 1. Creating a customer using POST.
 2. Retrieving all customers using GET.
@@ -181,6 +254,7 @@ git clone https://github.com/MohammadUbaid4/customer-management-system.git
 3. Configure your MySQL database.
 4. Run the Spring Boot application.
 5. Test the APIs using Postman.
+6. Select Basic Auth in Postman and provide the appropriate demo credentials.
 
 ### Run Integration Tests
 
@@ -194,6 +268,8 @@ Or use Maven:
 ```bash
 mvn test
 ```
+
+Note: After enabling Spring Security, the existing integration tests may need authentication configuration before they pass again.
 
 ## Author
 
