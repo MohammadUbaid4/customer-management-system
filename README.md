@@ -1,14 +1,14 @@
 # Customer Management System
 
-A full-stack Customer Management System built with Java, Spring Boot, Spring Security, MySQL, HTML, CSS, and JavaScript. It provides REST APIs for managing customers and a browser-based dashboard for creating, viewing, and deleting customer records.
+A full-stack Customer Management System built with Java, Spring Boot, Spring Security, MySQL, HTML, CSS, and JavaScript. It provides REST APIs for managing customers and a browser-based dashboard for creating, viewing, updating, and deleting customer records.
 
-The application also supports Docker-based deployment using Docker Compose.
+The application also supports Docker-based deployment using Docker Compose and application monitoring through Spring Boot Actuator.
 
 ## Features
 
-- Create and view customer records from the dashboard.
-- Update and delete customer records through REST endpoints.
-- Client-side form validation for required name and email fields.
+- Create, view, update, and delete customer records.
+- RESTful API architecture.
+- Client-side form validation.
 - Server-side validation and centralized exception handling.
 - Role-Based Access Control (RBAC) with Spring Security.
 - BCrypt password encoding.
@@ -17,6 +17,8 @@ The application also supports Docker-based deployment using Docker Compose.
 - Docker containerization.
 - MySQL database running in a Docker container.
 - Docker Compose for managing multiple services.
+- Spring Boot Actuator for application health monitoring.
+- ADMIN-only access to Actuator endpoints.
 
 ## Technology Stack
 
@@ -27,6 +29,7 @@ The application also supports Docker-based deployment using Docker Compose.
 | Spring Web | REST API |
 | Spring Data JPA / Hibernate | Persistence and ORM |
 | Spring Security | Authentication and authorization |
+| Spring Boot Actuator | Application monitoring |
 | MySQL 8.0 | Main database |
 | HTML, CSS, JavaScript | Dashboard frontend |
 | Maven | Build and dependency management |
@@ -75,7 +78,7 @@ Base URL: `http://localhost:8080/api/customers`
 | PUT | `/api/customers/{id}` | Update a customer |
 | DELETE | `/api/customers/{id}` | Delete a customer |
 
-### Sample request body
+### Sample Request Body
 
 ```json
 {
@@ -89,18 +92,96 @@ Base URL: `http://localhost:8080/api/customers`
 The application uses Spring Security method-level authorization.
 
 | Operation | USER | ADMIN |
-|---|---:|---:|
+|---|---|---|
 | View customers | Allowed | Allowed |
 | Add customers | Allowed | Allowed |
 | Update customers | Allowed | Allowed |
 | Delete customers | Denied | Allowed |
 
-### Local demonstration accounts
+### Local Demonstration Accounts
 
 - USER: username `user`, password `user123`
 - ADMIN: username `admin`, password `admin123`
 
-These are in-memory demonstration accounts configured for local testing. They are not production credentials. Do not deploy the demo passwords or commit real database credentials to a public repository.
+These are in-memory demonstration accounts configured for local testing. They are not production credentials.
+
+Do not deploy demo passwords or commit real database credentials to a public repository.
+
+## Spring Boot Actuator
+
+Spring Boot Actuator is integrated into the application for monitoring application health and displaying application information.
+
+### Available Endpoints
+
+| Endpoint | Description | Access |
+|---|---|---|
+| `/actuator/health` | Application health status | ADMIN |
+| `/actuator/info` | Application information | ADMIN |
+
+### Health Monitoring
+
+The health endpoint provides information about:
+
+- Application status
+- MySQL database connectivity
+- Disk space
+- Liveness state
+- Readiness state
+
+### Security Configuration
+
+- Actuator endpoints are protected using Spring Security.
+- ADMIN users can access Actuator endpoints.
+- USER access is restricted with HTTP 403 Forbidden.
+- Health endpoint details are configured to be shown only to authorized users.
+
+### Application Information
+
+The Info endpoint provides:
+
+- Application name
+- Application description
+- Application version
+
+### Actuator Testing
+
+Check application health:
+
+```bash
+curl -u admin:admin123 http://localhost:8080/actuator/health
+```
+
+Check application information:
+
+```bash
+curl -u admin:admin123 http://localhost:8080/actuator/info
+```
+
+Check liveness:
+
+```bash
+curl -u admin:admin123 http://localhost:8080/actuator/health/liveness
+```
+
+Test USER access restriction:
+
+```bash
+curl -i -u user:user123 http://localhost:8080/actuator/health
+```
+
+Expected response: `403 Forbidden`
+
+### Verified Actuator Results
+
+| Test | Result |
+|---|---|
+| Admin Health Endpoint | Successful |
+| Admin Info Endpoint | Successful |
+| USER Access Restriction | 403 Forbidden |
+| MySQL Health Indicator | UP |
+| Application Health | UP |
+
+Note: Micrometer request metrics are not configured in the current implementation.
 
 ## Database Setup
 
@@ -112,7 +193,7 @@ CREATE DATABASE customer_management;
 
 Configure your local MySQL connection in `src/main/resources/application.properties`.
 
-Keep actual usernames and passwords private; use environment variables or an untracked local configuration for secrets.
+Keep actual usernames and passwords private. Use environment variables or an untracked local configuration for secrets.
 
 ## Docker Deployment
 
@@ -127,11 +208,12 @@ The project uses Docker to containerize the Spring Boot application and MySQL da
 
 A Docker volume named `mysql_data` is used to persist MySQL database data.
 
-### Run Using Docker Compose
+### Prerequisites
 
-**Prerequisites:**
 - Docker Desktop installed and running.
 - Docker Compose available.
+
+### Run Using Docker Compose
 
 Build and start the containers:
 
@@ -218,6 +300,9 @@ Expected response: `200 OK`
 | POST customer | Successful |
 | USER DELETE | 403 Forbidden |
 | ADMIN DELETE | 200 OK |
+| Actuator Health | UP |
+| Actuator Info | Successful |
+| Actuator USER restriction | 403 Forbidden |
 
 Integration tests are included under `src/test`.
 
@@ -248,4 +333,4 @@ GitHub: [MohammadUbaid4](https://github.com/MohammadUbaid4)
 
 ---
 
-Developed as a practical project to learn Spring Boot REST API development, database integration, Spring Security, and Docker containerization.
+Developed as a practical project to learn Spring Boot REST API development, database integration, Spring Security, application monitoring, and Docker containerization.
