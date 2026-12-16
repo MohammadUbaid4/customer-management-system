@@ -7,7 +7,6 @@ import com.example.customermanagement.repository.CustomerRepository;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
-import java.util.Optional;
 
 @Service
 public class CustomerService {
@@ -28,8 +27,12 @@ public class CustomerService {
         return customerRepository.findAll();
     }
 
-    // Get customer by ID
+    // Get recent customers (last 7 days)
+    public List<Customer> getRecentCustomers() {
+        return customerRepository.findRecentCustomers();
+    }
 
+    // Get customer by ID
     public Customer getCustomerById(Long id) {
         return customerRepository.findById(id)
                 .orElseThrow(() ->
@@ -42,7 +45,11 @@ public class CustomerService {
     // Update customer
     public Customer updateCustomer(Long id, Customer customer) {
         Customer existingCustomer = customerRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Customer not found"));
+                .orElseThrow(() ->
+                        new CustomerNotFoundException(
+                                "Customer not found with id: " + id
+                        )
+                );
 
         existingCustomer.setName(customer.getName());
         existingCustomer.setEmail(customer.getEmail());

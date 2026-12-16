@@ -34,6 +34,13 @@ public class CustomerController {
         return customerService.getAllCustomers();
     }
 
+    // Get recent customers (last 7 days)
+    @GetMapping("/recent")
+    @PreAuthorize("hasAnyRole('USER', 'ADMIN')")
+    public List<Customer> getRecentCustomers() {
+        return customerService.getRecentCustomers();
+    }
+
     // Get customer by ID
     @GetMapping("/{id}")
     @PreAuthorize("hasAnyRole('USER', 'ADMIN')")

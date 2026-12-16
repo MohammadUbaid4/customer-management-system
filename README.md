@@ -7,6 +7,8 @@ The application also supports Docker-based deployment using Docker Compose and a
 ## Features
 
 - Create, view, update, and delete customer records.
+- Retrieve customers created within the last 7 days.
+- Automatic customer creation timestamp tracking.
 - RESTful API architecture.
 - Client-side form validation.
 - Server-side validation and centralized exception handling.
@@ -73,10 +75,54 @@ Base URL: `http://localhost:8080/api/customers`
 | HTTP Method | Endpoint | Description |
 |---|---|---|
 | GET | `/api/customers` | Get all customers |
+| GET | `/api/customers/recent` | Get customers created within the last 7 days |
 | GET | `/api/customers/{id}` | Get a customer by ID |
 | POST | `/api/customers` | Create a customer |
 | PUT | `/api/customers/{id}` | Update a customer |
 | DELETE | `/api/customers/{id}` | Delete a customer |
+
+### Recent Customers API
+
+Retrieves customers created within the last 7 days.
+
+**Endpoint:**
+
+```http
+GET /api/customers/recent
+```
+
+**Authentication:** HTTP Basic Authentication
+
+**Access:** USER and ADMIN
+
+**Implementation:**
+
+- A `createdAt` field tracks when each customer is created.
+- The timestamp is automatically generated using JPA's `@PrePersist` lifecycle callback.
+- A native SQL query filters customers created within the last 7 days.
+- Results are sorted by creation date in descending order.
+
+**SQL Query:**
+
+```sql
+SELECT *
+FROM customers
+WHERE created_at >= DATE_SUB(NOW(), INTERVAL 7 DAY)
+ORDER BY created_at DESC;
+```
+
+**Sample Response:**
+
+```json
+[
+  {
+    "id": 2,
+    "name": "Rahul Sharma",
+    "email": "rahul@example.com",
+    "createdAt": "2026-12-16T14:00:45.516"
+  }
+]
+```
 
 ### Sample Request Body
 
@@ -265,6 +311,12 @@ Get all customers:
 curl -u user:user123 http://localhost:8080/api/customers
 ```
 
+Get recent customers:
+
+```bash
+curl -u user:user123 http://localhost:8080/api/customers/recent
+```
+
 Create a customer:
 
 ```bash
@@ -298,6 +350,8 @@ Expected response: `200 OK`
 | Spring Boot container | Running |
 | GET customers | Successful |
 | POST customer | Successful |
+| GET recent customers | Successful |
+| Recent customer timestamp | Successfully generated |
 | USER DELETE | 403 Forbidden |
 | ADMIN DELETE | 200 OK |
 | Actuator Health | UP |
