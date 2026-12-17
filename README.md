@@ -21,6 +21,9 @@ The application also supports Docker-based deployment using Docker Compose and a
 - Docker Compose for managing multiple services.
 - Spring Boot Actuator for application health monitoring.
 - ADMIN-only access to Actuator endpoints.
+- Asynchronous mock welcome email task after customer creation.
+- Custom thread pool using Spring's `ThreadPoolTaskExecutor`.
+- Configurable task rejection handling using `CallerRunsPolicy`.
 
 ## Technology Stack
 
@@ -32,6 +35,7 @@ The application also supports Docker-based deployment using Docker Compose and a
 | Spring Data JPA / Hibernate | Persistence and ORM |
 | Spring Security | Authentication and authorization |
 | Spring Boot Actuator | Application monitoring |
+| Spring Task Execution | Asynchronous task processing and thread pool management |
 | MySQL 8.0 | Main database |
 | HTML, CSS, JavaScript | Dashboard frontend |
 | Maven | Build and dependency management |
@@ -50,12 +54,12 @@ customer-management-system/
 ├── src/
 │   ├── main/
 │   │   ├── java/com/example/customermanagement/
-│   │   │   ├── config/          # Spring Security configuration
+│   │   │   ├── config/          # Security and async thread pool configuration
 │   │   │   ├── controller/      # REST controllers
 │   │   │   ├── entity/          # JPA entities
 │   │   │   ├── exception/       # Custom exceptions and global handler
 │   │   │   ├── repository/      # Spring Data repositories
-│   │   │   └── service/         # Business logic
+│   │   │   └── service/         # Business logic, customer and email services
 │   │   └── resources/
 │   │       ├── static/          # Dashboard HTML, CSS and JavaScript
 │   │       └── application.properties
@@ -228,6 +232,54 @@ Expected response: `403 Forbidden`
 | Application Health | UP |
 
 Note: Micrometer request metrics are not configured in the current implementation.
+
+## Asynchronous Welcome Email
+
+The application demonstrates asynchronous task execution using Spring's `@Async` annotation.
+
+When a customer is created, `CustomerService` saves the customer and triggers a mock welcome email task through `EmailService`. The API response does not wait for the simulated five-second email task to finish.
+
+### Implementation
+
+- `@EnableAsync` enables asynchronous method execution in `AsyncConfig`.
+- `EmailService` contains the mock welcome email task.
+- `CustomerService` triggers the task after saving a customer.
+- `@Async("taskExecutor")` runs the task using the configured custom executor.
+
+### Custom Thread Pool Configuration
+
+The application uses Spring's `ThreadPoolTaskExecutor` with these settings:
+
+| Configuration | Value | Purpose |
+|---|---:|---|
+| Core pool size | 2 | Core worker threads |
+| Maximum pool size | 5 | Maximum worker threads |
+| Queue capacity | 100 | Pending tasks held in the queue |
+| Thread name prefix | `Customer-Async-` | Identifies async worker threads |
+| Rejection policy | `CallerRunsPolicy` | Runs a submitted task in the caller thread if the executor and queue cannot accept more work |
+
+### Execution Flow
+
+1. The client sends a `POST` request to `/api/customers`.
+2. `CustomerService` saves the customer in MySQL.
+3. `CustomerService` invokes `EmailService`.
+4. The async task runs on a `Customer-Async-` worker thread.
+5. The API returns the saved customer without waiting for the mock email task to finish.
+
+### Testing
+
+Create a customer using `POST /api/customers`, then check the Spring Boot console for log messages similar to:
+
+```text
+Welcome email task started for: customer@example.com
+Welcome email sent successfully to: Test Customer (customer@example.com)
+```
+
+The mock task includes a five-second delay to demonstrate that it runs asynchronously.
+
+**Note:** This is a simulated email task. It writes log messages only; no actual email is sent. The configured rejection policy is documented, but its full-queue behavior has not been load-tested.
+
+---
 
 ## Database Setup
 
