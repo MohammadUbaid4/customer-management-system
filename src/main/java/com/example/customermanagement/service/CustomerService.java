@@ -12,14 +12,28 @@ import java.util.List;
 public class CustomerService {
 
     private final CustomerRepository customerRepository;
+    private final EmailService emailService;
 
-    public CustomerService(CustomerRepository customerRepository) {
+    public CustomerService(
+            CustomerRepository customerRepository,
+            EmailService emailService) {
+
         this.customerRepository = customerRepository;
+        this.emailService = emailService;
     }
 
     // Add customer
     public Customer saveCustomer(Customer customer) {
-        return customerRepository.save(customer);
+
+        Customer savedCustomer = customerRepository.save(customer);
+
+        // Trigger welcome email asynchronously
+        emailService.sendWelcomeEmail(
+                savedCustomer.getEmail(),
+                savedCustomer.getName()
+        );
+
+        return savedCustomer;
     }
 
     // Get all customers
