@@ -24,6 +24,7 @@ The application also supports Docker-based deployment using Docker Compose and a
 - Asynchronous mock welcome email task after customer creation.
 - Custom thread pool using Spring's `ThreadPoolTaskExecutor`.
 - Configurable task rejection handling using `CallerRunsPolicy`.
+- In-memory caching for customer lookups using Spring Cache.
 
 ## Technology Stack
 
@@ -232,6 +233,48 @@ Expected response: `403 Forbidden`
 | Application Health | UP |
 
 Note: Micrometer request metrics are not configured in the current implementation.
+
+## Spring Cache
+
+The application uses Spring's caching abstraction with an in-memory `ConcurrentMapCache` managed by `SimpleCacheManager` to reduce repeated database reads when retrieving an individual customer.
+
+### Cache Configuration
+
+- `@EnableCaching` enables annotation-driven caching.
+- `SimpleCacheManager` registers a cache named `customers`.
+- `ConcurrentMapCache` stores customer records in memory.
+- `@Cacheable(value = "customers", key = "#id")` caches the result of `getCustomerById(id)`. A cache hit can return the stored customer without another database query.
+- `@CacheEvict(value = "customers", allEntries = true)` on customer update and delete operations clears the cache so later reads can retrieve current data from the database.
+
+### Cache Verification
+
+Call the same customer endpoint twice after starting the application:
+
+```bash
+curl -u user:user123 http://localhost:8080/api/customers/2
+curl -u user:user123 http://localhost:8080/api/customers/2
+```
+
+The first read should fetch the customer from MySQL and populate the cache. The second read should be served from the cache. In the Hibernate SQL console, the repeated read should therefore produce only one `SELECT` query, provided the cache has not been cleared or evicted between requests.
+
+A simple PowerShell timing comparison can also be used:
+
+```powershell
+$first = Measure-Command {
+    curl.exe -s -u user:user123 http://localhost:8080/api/customers/2 | Out-Null
+}
+$second = Measure-Command {
+    curl.exe -s -u user:user123 http://localhost:8080/api/customers/2 | Out-Null
+}
+Write-Host "First Read (Cache Miss): $($first.TotalMilliseconds) ms"
+Write-Host "Second Read (Cache Hit): $($second.TotalMilliseconds) ms"
+```
+
+The timing values are approximate end-to-end request times and can vary because they include HTTP and application overhead; they are not a controlled performance benchmark.
+
+**Note:** This is an in-memory cache. Its contents are lost when the application restarts, and it is not a distributed cache shared between application instances. Cache hit/miss log messages should only be documented as verified after they appear in the application console.
+
+---
 
 ## Asynchronous Welcome Email
 

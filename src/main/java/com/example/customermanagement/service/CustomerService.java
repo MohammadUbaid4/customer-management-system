@@ -4,6 +4,8 @@ package com.example.customermanagement.service;
 import com.example.customermanagement.entity.Customer;
 import com.example.customermanagement.exception.CustomerNotFoundException;
 import com.example.customermanagement.repository.CustomerRepository;
+import org.springframework.cache.annotation.CacheEvict;
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -46,8 +48,10 @@ public class CustomerService {
         return customerRepository.findRecentCustomers();
     }
 
-    // Get customer by ID
+    // Get customer by ID with caching
+    @Cacheable(value = "customers", key = "#id")
     public Customer getCustomerById(Long id) {
+
         return customerRepository.findById(id)
                 .orElseThrow(() ->
                         new CustomerNotFoundException(
@@ -56,8 +60,10 @@ public class CustomerService {
                 );
     }
 
-    // Update customer
+    // Update customer and clear cache
+    @CacheEvict(value = "customers", allEntries = true)
     public Customer updateCustomer(Long id, Customer customer) {
+
         Customer existingCustomer = customerRepository.findById(id)
                 .orElseThrow(() ->
                         new CustomerNotFoundException(
@@ -71,7 +77,8 @@ public class CustomerService {
         return customerRepository.save(existingCustomer);
     }
 
-    // Delete customer
+    // Delete customer and clear cache
+    @CacheEvict(value = "customers", allEntries = true)
     public void deleteCustomer(Long id) {
         customerRepository.deleteById(id);
     }
