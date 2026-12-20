@@ -2,7 +2,7 @@
 
 A full-stack Customer Management System built with Java, Spring Boot, Spring Security, MySQL, HTML, CSS, and JavaScript. It provides REST APIs for managing customers and a browser-based dashboard for creating, viewing, updating, and deleting customer records.
 
-The application also supports Docker-based deployment using Docker Compose and application monitoring through Spring Boot Actuator.
+The application also supports Docker-based deployment using Docker Compose, application monitoring through Spring Boot Actuator, asynchronous task execution, in-memory caching, and interactive API documentation using Swagger UI.
 
 ## Features
 
@@ -10,6 +10,8 @@ The application also supports Docker-based deployment using Docker Compose and a
 - Retrieve customers created within the last 7 days.
 - Automatic customer creation timestamp tracking.
 - RESTful API architecture.
+- Interactive API documentation using Swagger UI and OpenAPI.
+- API endpoint descriptions using `@Tag`, `@Operation`, and `@Parameter`.
 - Client-side form validation.
 - Server-side validation and centralized exception handling.
 - Role-Based Access Control (RBAC) with Spring Security.
@@ -36,7 +38,10 @@ The application also supports Docker-based deployment using Docker Compose and a
 | Spring Data JPA / Hibernate | Persistence and ORM |
 | Spring Security | Authentication and authorization |
 | Spring Boot Actuator | Application monitoring |
+| Springdoc OpenAPI | API documentation |
+| Swagger UI | Interactive API testing |
 | Spring Task Execution | Asynchronous task processing and thread pool management |
+| Spring Cache | In-memory caching |
 | MySQL 8.0 | Main database |
 | HTML, CSS, JavaScript | Dashboard frontend |
 | Maven | Build and dependency management |
@@ -55,7 +60,7 @@ customer-management-system/
 ├── src/
 │   ├── main/
 │   │   ├── java/com/example/customermanagement/
-│   │   │   ├── config/          # Security and async thread pool configuration
+│   │   │   ├── config/          # Security, OpenAPI, cache and async configuration
 │   │   │   ├── controller/      # REST controllers
 │   │   │   ├── entity/          # JPA entities
 │   │   │   ├── exception/       # Custom exceptions and global handler
@@ -85,6 +90,15 @@ Base URL: `http://localhost:8080/api/customers`
 | POST | `/api/customers` | Create a customer |
 | PUT | `/api/customers/{id}` | Update a customer |
 | DELETE | `/api/customers/{id}` | Delete a customer |
+
+### Sample Request Body
+
+```json
+{
+  "name": "John Doe",
+  "email": "john@gmail.com"
+}
+```
 
 ### Recent Customers API
 
@@ -129,14 +143,71 @@ ORDER BY created_at DESC;
 ]
 ```
 
-### Sample Request Body
+## Swagger UI and OpenAPI Documentation
 
-```json
-{
-  "name": "John Doe",
-  "email": "john@gmail.com"
-}
+The application integrates Springdoc OpenAPI to automatically generate API documentation from the Spring Boot REST controllers.
+
+Swagger UI provides an interactive interface to explore and test the customer management endpoints directly from a browser.
+
+### Swagger UI
+
+Open the following URL after starting the application:
+
+```text
+http://localhost:8080/swagger-ui/index.html
 ```
+
+### OpenAPI JSON Documentation
+
+The generated OpenAPI specification is available at:
+
+```text
+http://localhost:8080/v3/api-docs
+```
+
+### Documentation Annotations
+
+The `CustomerController` uses the following OpenAPI annotations:
+
+| Annotation | Purpose |
+|---|---|
+| `@Tag` | Groups customer-related API endpoints |
+| `@Operation` | Provides endpoint summaries and descriptions |
+| `@Parameter` | Documents path variables such as customer ID |
+| `@Schema` | Describes the Customer request and response model |
+| `@RequestBody` | Documents request body details |
+
+### API Metadata
+
+OpenAPI metadata is configured through `OpenApiConfig.java`.
+
+The documentation includes:
+
+- API title: Customer Management API
+- API version: 1.0.0
+- Description: REST API documentation for Customer Management System
+
+### Swagger Testing
+
+The following operations were tested through Swagger UI:
+
+| Operation | Endpoint | Result |
+|---|---|---|
+| Get customer by ID | `GET /api/customers/{id}` | Successful for an existing customer |
+| Get all customers | `GET /api/customers` | Successful |
+| Create customer | `POST /api/customers` | Successful |
+| Update customer | `PUT /api/customers/{id}` | Successful |
+| Delete customer | `DELETE /api/customers/{id}` | Successful |
+| Get recent customers | `GET /api/customers/recent` | Successful |
+
+**Testing Notes:**
+
+- A request for a non-existing customer ID returned `404 Not Found`, as expected.
+- A request for an existing customer returned `200 OK`.
+- Customer creation returned the saved customer details.
+- Customer update returned the updated customer details.
+- Customer deletion returned a successful deletion message.
+- The recent customers endpoint returned customer records created within the last seven days.
 
 ## Role-Based Access Control
 
@@ -396,7 +467,7 @@ Keep database credentials in a local `.env` file and add `.env` to `.gitignore` 
 
 ## Testing
 
-REST endpoints can be tested with Postman or cURL using HTTP Basic Authentication.
+REST endpoints can be tested with Swagger UI, Postman, or cURL using HTTP Basic Authentication where required by the security configuration.
 
 ### Docker API Testing
 
@@ -452,6 +523,14 @@ Expected response: `200 OK`
 | Actuator Health | UP |
 | Actuator Info | Successful |
 | Actuator USER restriction | 403 Forbidden |
+| Swagger UI | Successfully opened |
+| OpenAPI JSON | Successfully generated |
+| Swagger POST | 200 OK |
+| Swagger GET existing customer | 200 OK |
+| Swagger GET missing customer | 404 Not Found |
+| Swagger PUT | 200 OK |
+| Swagger DELETE | 200 OK |
+| Swagger recent customers | 200 OK |
 
 Integration tests are included under `src/test`.
 
@@ -469,6 +548,7 @@ git clone https://github.com/MohammadUbaid4/customer-management-system.git
 5. Reload Maven dependencies.
 6. Run `CustomermanagementApplication`.
 7. Open the dashboard at `http://localhost:8080/`.
+8. Open Swagger UI at `http://localhost:8080/swagger-ui/index.html`.
 
 ## GitHub Repository
 
@@ -482,4 +562,4 @@ GitHub: [MohammadUbaid4](https://github.com/MohammadUbaid4)
 
 ---
 
-Developed as a practical project to learn Spring Boot REST API development, database integration, Spring Security, application monitoring, and Docker containerization.
+Developed as a practical project to learn Spring Boot REST API development, database integration, Spring Security, application monitoring, API documentation, caching, asynchronous processing, and Docker containerization.
