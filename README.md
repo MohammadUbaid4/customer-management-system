@@ -416,7 +416,7 @@ The workflow runs automatically when:
 - A pull request targeting the `main` branch is opened or updated.
 - A GitHub Release is published.
 
-### CI Pipeline
+### CI/CD Pipeline
 
 The workflow contains three jobs:
 
@@ -452,17 +452,42 @@ The Docker publishing job depends on both the build and test jobs succeeding.
 
 When a GitHub Release is published, GitHub Actions builds the Docker image and pushes it to GitHub Container Registry (GHCR).
 
-**Published image:**
+**Published Docker image:**
+
+```text
+ghcr.io/mohammadubaid4/customer-management-system
+```
+
+**Published image tags:**
 
 ```text
 ghcr.io/mohammadubaid4/customer-management-system:latest
+
+ghcr.io/mohammadubaid4/customer-management-system:v1.0.0
 ```
 
-The release-specific image tag is also published:
+### GitHub Release v1.0.0
 
-```text
-ghcr.io/mohammadubaid4/customer-management-system:<release-tag>
-```
+The first official project release has been published successfully.
+
+- Release version: `v1.0.0`
+- Release title: Customer Management System v1.0.0
+- Release branch: `main`
+- Release status: Published
+- Latest release: Yes
+- Docker image publishing: Successful
+
+**Release link:**
+
+https://github.com/MohammadUbaid4/customer-management-system/releases/tag/v1.0.0
+
+**GitHub Packages:**
+
+https://github.com/MohammadUbaid4/customer-management-system/packages
+
+**GitHub Actions:**
+
+https://github.com/MohammadUbaid4/customer-management-system/actions
 
 ### GitHub Actions Configuration
 
@@ -483,8 +508,8 @@ No separate personal access token is required by the configured workflow.
 1. Open the GitHub repository.
 2. Navigate to the **Actions** tab.
 3. Select the latest workflow run.
-4. Review the build and test job results.
-5. Open the job logs if a workflow step fails.
+4. Review the build, test, and Docker publishing job results.
+5. Open GitHub Packages to verify the published Docker image.
 
 **Important Notes:**
 
@@ -550,6 +575,30 @@ docker compose down
 ```
 
 The MySQL data volume is retained when using the above command.
+
+### Run the Published Docker Image
+
+The published application image is available from GHCR:
+
+```bash
+docker pull ghcr.io/mohammadubaid4/customer-management-system:v1.0.0
+```
+
+The image contains the Spring Boot application. It requires a reachable MySQL database and correctly configured datasource environment variables to run.
+
+For example, when a MySQL service is available on the same Docker network:
+
+```bash
+docker run -d \
+  --name customer-api \
+  -p 8080:8080 \
+  -e SPRING_DATASOURCE_URL=jdbc:mysql://mysql:3306/customer_management \
+  -e SPRING_DATASOURCE_USERNAME=root \
+  -e SPRING_DATASOURCE_PASSWORD=your_database_password \
+  ghcr.io/mohammadubaid4/customer-management-system:v1.0.0
+```
+
+Replace the example database password and connection details with your own secure configuration. The hostname `mysql` must resolve to the MySQL service on the same Docker network.
 
 ### Environment Variables
 
@@ -629,6 +678,10 @@ Expected response: `200 OK`
 | Swagger PUT | 200 OK |
 | Swagger DELETE | 200 OK |
 | Swagger recent customers | 200 OK |
+| GitHub Actions build | Successful |
+| GitHub Actions tests | Successful |
+| Release-triggered Docker publishing | Successful |
+| GHCR package publication | Successful |
 
 Integration tests are included under `src/test`.
 
