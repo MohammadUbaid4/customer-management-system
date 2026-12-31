@@ -2,7 +2,7 @@
 
 A full-stack Customer Management System built with Java, Spring Boot, Spring Security, MySQL, HTML, CSS, and JavaScript. It provides REST APIs for managing customers and a browser-based dashboard for creating, viewing, updating, and deleting customer records.
 
-The application also supports Docker-based deployment using Docker Compose, application monitoring through Spring Boot Actuator, asynchronous task execution, in-memory caching, and interactive API documentation using Swagger UI.
+The application also supports Docker-based deployment using Docker Compose, application monitoring through Spring Boot Actuator, asynchronous task execution, in-memory caching, interactive API documentation using Swagger UI, and automated CI/CD using GitHub Actions.
 
 ## Features
 
@@ -27,6 +27,8 @@ The application also supports Docker-based deployment using Docker Compose, appl
 - Custom thread pool using Spring's `ThreadPoolTaskExecutor`.
 - Configurable task rejection handling using `CallerRunsPolicy`.
 - In-memory caching for customer lookups using Spring Cache.
+- Automated application build and test using GitHub Actions.
+- Docker image publishing to GitHub Container Registry (GHCR) on published GitHub Releases.
 
 ## Technology Stack
 
@@ -47,6 +49,8 @@ The application also supports Docker-based deployment using Docker Compose, appl
 | Maven | Build and dependency management |
 | Docker | Application containerization |
 | Docker Compose | Multi-container orchestration |
+| GitHub Actions | CI/CD automation |
+| GitHub Container Registry (GHCR) | Docker image hosting |
 | Postman | API testing |
 
 ## Dashboard Preview
@@ -57,6 +61,9 @@ The application also supports Docker-based deployment using Docker Compose, appl
 
 ```text
 customer-management-system/
+├── .github/
+│   └── workflows/
+│       └── ci-cd.yml          # GitHub Actions CI/CD pipeline
 ├── src/
 │   ├── main/
 │   │   ├── java/com/example/customermanagement/
@@ -345,8 +352,6 @@ The timing values are approximate end-to-end request times and can vary because 
 
 **Note:** This is an in-memory cache. Its contents are lost when the application restarts, and it is not a distributed cache shared between application instances. Cache hit/miss log messages should only be documented as verified after they appear in the application console.
 
----
-
 ## Asynchronous Welcome Email
 
 The application demonstrates asynchronous task execution using Spring's `@Async` annotation.
@@ -393,7 +398,100 @@ The mock task includes a five-second delay to demonstrate that it runs asynchron
 
 **Note:** This is a simulated email task. It writes log messages only; no actual email is sent. The configured rejection policy is documented, but its full-queue behavior has not been load-tested.
 
----
+## GitHub Actions CI/CD
+
+The project includes a GitHub Actions workflow located at:
+
+```text
+.github/workflows/ci-cd.yml
+```
+
+This workflow automates the Maven build, test execution, and Docker image publishing process.
+
+### Workflow Triggers
+
+The workflow runs automatically when:
+
+- Code is pushed to the `main` branch.
+- A pull request targeting the `main` branch is opened or updated.
+- A GitHub Release is published.
+
+### CI Pipeline
+
+The workflow contains three jobs:
+
+| Job | Description |
+|---|---|
+| Build Maven Application | Sets up Java 21 and builds the application using Maven. |
+| Run Maven Tests | Sets up Java 21 and executes the Maven test suite. |
+| Build and Publish Docker Image | Builds and publishes the Docker image to GHCR after successful build and test jobs when a GitHub Release is published. |
+
+### Maven Build
+
+The build job uses:
+
+```bash
+mvn -B -DskipTests package
+```
+
+This generates the application JAR file.
+
+### Automated Testing
+
+The test job executes:
+
+```bash
+mvn -B test
+```
+
+This runs the project's Maven test suite.
+
+The Docker publishing job depends on both the build and test jobs succeeding.
+
+### Docker Image Publishing
+
+When a GitHub Release is published, GitHub Actions builds the Docker image and pushes it to GitHub Container Registry (GHCR).
+
+**Published image:**
+
+```text
+ghcr.io/mohammadubaid4/customer-management-system:latest
+```
+
+The release-specific image tag is also published:
+
+```text
+ghcr.io/mohammadubaid4/customer-management-system:<release-tag>
+```
+
+### GitHub Actions Configuration
+
+The workflow uses:
+
+- `actions/checkout` to check out the source code.
+- `actions/setup-java` to configure Java 21.
+- Maven dependency caching.
+- Docker Buildx to build the Docker image.
+- Docker Login Action to authenticate with GHCR.
+- Docker Build Push Action to publish the image.
+- GitHub's `GITHUB_TOKEN` with `packages: write` permission for registry authentication.
+
+No separate personal access token is required by the configured workflow.
+
+### How to Monitor the Workflow
+
+1. Open the GitHub repository.
+2. Navigate to the **Actions** tab.
+3. Select the latest workflow run.
+4. Review the build and test job results.
+5. Open the job logs if a workflow step fails.
+
+**Important Notes:**
+
+- Normal pushes and pull requests run the build and test jobs.
+- Docker image publishing runs only when a GitHub Release is published.
+- The workflow automates CI and Docker image publishing; it does not deploy the application to a hosting server.
+- A successful workflow run should be verified in the GitHub Actions tab.
 
 ## Database Setup
 
@@ -562,4 +660,4 @@ GitHub: [MohammadUbaid4](https://github.com/MohammadUbaid4)
 
 ---
 
-Developed as a practical project to learn Spring Boot REST API development, database integration, Spring Security, application monitoring, API documentation, caching, asynchronous processing, and Docker containerization.
+Developed as a practical project to learn Spring Boot REST API development, database integration, Spring Security, application monitoring, API documentation, caching, asynchronous processing, Docker containerization, and CI/CD automation using GitHub Actions.
