@@ -4,8 +4,8 @@ package com.example.customermanagement;
 import com.example.customermanagement.entity.Customer;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.resttestclient.autoconfigure.AutoConfigureRestTestClient;
+import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.web.servlet.client.RestTestClient;
 
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
@@ -24,14 +24,11 @@ class CustomermanagementApplicationTests {
 
 	@Test
 	void testCreateCustomer() {
-
-		Customer customer = createCustomer(
-				"Ubaid",
-				"ubaid@example.com"
-		);
+		Customer customer = createCustomer("Ubaid", "ubaid@example.com");
 
 		restTestClient.post()
 				.uri("/api/customers")
+				.headers(headers -> headers.setBasicAuth("user", "user123"))
 				.body(customer)
 				.exchange()
 				.expectStatus().isOk()
@@ -42,20 +39,18 @@ class CustomermanagementApplicationTests {
 
 	@Test
 	void testGetAllCustomers() {
-
-		Customer customer = createCustomer(
-				"Get All Test",
-				"getall@example.com"
-		);
+		Customer customer = createCustomer("Get All Test", "getall@example.com");
 
 		restTestClient.post()
 				.uri("/api/customers")
+				.headers(headers -> headers.setBasicAuth("user", "user123"))
 				.body(customer)
 				.exchange()
 				.expectStatus().isOk();
 
 		restTestClient.get()
 				.uri("/api/customers")
+				.headers(headers -> headers.setBasicAuth("user", "user123"))
 				.exchange()
 				.expectStatus().isOk()
 				.expectBody()
@@ -63,17 +58,13 @@ class CustomermanagementApplicationTests {
 				.exists();
 	}
 
-
 	@Test
 	void testGetCustomerById() {
-
-		Customer customer = createCustomer(
-				"Ubaid",
-				"getbyid@example.com"
-		);
+		Customer customer = createCustomer("Ubaid", "getbyid@example.com");
 
 		Long id = restTestClient.post()
 				.uri("/api/customers")
+				.headers(headers -> headers.setBasicAuth("user", "user123"))
 				.body(customer)
 				.exchange()
 				.expectStatus().isOk()
@@ -84,6 +75,7 @@ class CustomermanagementApplicationTests {
 
 		restTestClient.get()
 				.uri("/api/customers/" + id)
+				.headers(headers -> headers.setBasicAuth("user", "user123"))
 				.exchange()
 				.expectStatus().isOk()
 				.expectBody()
@@ -92,14 +84,11 @@ class CustomermanagementApplicationTests {
 
 	@Test
 	void testUpdateCustomer() {
-
-		Customer customer = createCustomer(
-				"Ubaid",
-				"update@example.com"
-		);
+		Customer customer = createCustomer("Ubaid", "update@example.com");
 
 		Long id = restTestClient.post()
 				.uri("/api/customers")
+				.headers(headers -> headers.setBasicAuth("user", "user123"))
 				.body(customer)
 				.exchange()
 				.expectStatus().isOk()
@@ -108,13 +97,12 @@ class CustomermanagementApplicationTests {
 				.getResponseBody()
 				.getId();
 
-		Customer updatedCustomer = createCustomer(
-				"Updated Ubaid",
-				"updated@example.com"
-		);
+		Customer updatedCustomer =
+				createCustomer("Updated Ubaid", "updated@example.com");
 
 		restTestClient.put()
 				.uri("/api/customers/" + id)
+				.headers(headers -> headers.setBasicAuth("user", "user123"))
 				.body(updatedCustomer)
 				.exchange()
 				.expectStatus().isOk()
@@ -125,14 +113,11 @@ class CustomermanagementApplicationTests {
 
 	@Test
 	void testDeleteCustomer() {
-
-		Customer customer = createCustomer(
-				"Ubaid",
-				"delete@example.com"
-		);
+		Customer customer = createCustomer("Ubaid", "delete@example.com");
 
 		Long id = restTestClient.post()
 				.uri("/api/customers")
+				.headers(headers -> headers.setBasicAuth("user", "user123"))
 				.body(customer)
 				.exchange()
 				.expectStatus().isOk()
@@ -143,13 +128,14 @@ class CustomermanagementApplicationTests {
 
 		restTestClient.delete()
 				.uri("/api/customers/" + id)
+				.headers(headers -> headers.setBasicAuth("admin", "admin123"))
 				.exchange()
 				.expectStatus().isOk();
 
 		restTestClient.get()
 				.uri("/api/customers/" + id)
+				.headers(headers -> headers.setBasicAuth("user", "user123"))
 				.exchange()
-				.expectStatus().isNotFound()
-				.expectBody();
+				.expectStatus().isNotFound();
 	}
 }
