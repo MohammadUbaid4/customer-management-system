@@ -8,6 +8,10 @@ The application also supports Docker-based deployment using Docker Compose, appl
 
 - Create, view, update, and delete customer records.
 - Retrieve customers created within the last 7 days.
+- Insert multiple customer records using JDBC batch processing.
+- Configurable HikariCP database connection pooling.
+- Database index on the customer creation timestamp.
+- Hibernate SQL logging and statistics configuration for query diagnostics.
 - Automatic customer creation timestamp tracking.
 - RESTful API architecture.
 - Interactive API documentation using Swagger UI and OpenAPI.
@@ -95,6 +99,7 @@ Base URL: `http://localhost:8080/api/customers`
 | GET | `/api/customers/recent` | Get customers created within the last 7 days |
 | GET | `/api/customers/{id}` | Get a customer by ID |
 | POST | `/api/customers` | Create a customer |
+| POST | `/api/customers/batch` | Insert multiple customers using JDBC batch processing |
 | PUT | `/api/customers/{id}` | Update a customer |
 | DELETE | `/api/customers/{id}` | Delete a customer |
 
@@ -149,6 +154,39 @@ ORDER BY created_at DESC;
   }
 ]
 ```
+
+### Batch Customer Insert API
+
+Inserts multiple customer records using `JdbcTemplate.batchUpdate()`.
+
+**Endpoint:**
+
+```http
+POST /api/customers/batch
+```
+
+**Authentication:** HTTP Basic Authentication
+
+**Access:** USER and ADMIN
+
+**Sample Request Body:**
+
+```json
+[
+  {
+    "name": "Aarav Sharma",
+    "email": "aarav@example.com"
+  },
+  {
+    "name": "Priya Patel",
+    "email": "priya@example.com"
+  }
+]
+```
+
+The endpoint validates the submitted customer list and returns the number of inserted records. An empty list is rejected.
+
+**Implementation note:** The entity uses `GenerationType.IDENTITY`. JDBC batch processing is therefore implemented explicitly with `JdbcTemplate.batchUpdate()` rather than relying on Hibernate entity-insert batching.
 
 ## Swagger UI and OpenAPI Documentation
 
@@ -611,6 +649,85 @@ The Spring Boot application uses environment variables for database configuratio
 For Docker Compose, the application connects to MySQL through the Docker service hostname `mysql`.
 
 Keep database credentials in a local `.env` file and add `.env` to `.gitignore` before pushing the project to GitHub.
+
+## Database and API Performance Optimization
+
+### HikariCP Connection Pool
+
+The application uses HikariCP as its JDBC connection pool. The following settings are configured:
+
+| Setting | Value |
+|---|---:|
+| Pool name | `CustomerHikariPool` |
+| Maximum pool size | 10 |
+| Minimum idle connections | 5 |
+| Connection timeout | 30,000 ms |
+| Idle timeout | 600,000 ms (10 minutes) |
+| Maximum connection lifetime | 1,800,000 ms (30 minutes) |
+
+The pool was verified through Spring Boot Actuator metrics. During verification, the pool reported 5 idle connections, a maximum size of 10, and 0 pending connection requests.
+
+Example metric endpoints (ADMIN authentication required):
+
+```text
+/actuator/metrics/hikaricp.connections.active
+/actuator/metrics/hikaricp.connections.idle
+/actuator/metrics/hikaricp.connections.max
+/actuator/metrics/hikaricp.connections.pending
+```
+
+### Hibernate Query Diagnostics
+
+Hibernate SQL logging and Hibernate statistics generation are configured to assist with development-time query diagnostics. SQL statements can be inspected in the application console. These diagnostics are not a substitute for a production-grade query profiler or a controlled performance benchmark.
+
+### Database Index
+
+An index was added to the `created_at` column of the `customers` table:
+
+```sql
+CREATE INDEX idx_customers_created_at
+ON customers(created_at);
+```
+
+This index is intended to support date-based filtering used by the recent-customers query. The index was verified with `SHOW INDEX FROM customers`.
+
+### JDBC Batch Insert
+
+The batch endpoint uses `JdbcTemplate.batchUpdate()` to submit multiple customer inserts through JDBC batch processing:
+
+```http
+POST /api/customers/batch
+```
+
+The batch endpoint was tested with three customer records and returned a successful insertion response.
+
+### Concurrent API Load Test
+
+A local concurrent request test was performed against:
+
+```http
+GET http://localhost:8080/api/customers
+```
+
+The test used 10 PowerShell background workers, with 10 requests per worker.
+
+| Metric | Result |
+|---|---:|
+| Concurrent workers | 10 |
+| Requests per worker | 10 |
+| Total requests | 100 |
+| Successful requests (HTTP 200) | 100 |
+| Failed requests | 0 |
+| Success rate | 100% |
+
+All 100 requests completed successfully in this test.
+
+**Benchmark limitations:**
+
+- This was a PowerShell-based concurrent request test, not an Apache Bench (`ab`) benchmark.
+- The recorded worker timings are accumulated request times per worker, not a single overall elapsed duration.
+- Throughput (requests per second), average latency, and percentile latency were not calculated.
+- Results are from a local development environment and should not be treated as production capacity measurements.
 
 ## Testing
 
