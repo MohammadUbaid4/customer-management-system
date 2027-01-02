@@ -802,6 +802,37 @@ Expected response: `200 OK`
 
 Integration tests are included under `src/test`.
 
+## Latest Docker Compose Verification (January 2, 2027)
+
+The application was rebuilt and started locally using Docker Compose from the project root. The following results were observed during the latest verification:
+
+| Check | Observed result |
+|---|---|
+| Docker image build | Successful |
+| `customer-mysql` container | Running and healthy |
+| `customer-api` container | Running; host port `8080` mapped to container port `8080` |
+| MySQL host port | `3307` mapped to container port `3306` |
+| Actuator health endpoint | Overall status `UP` |
+| Database health indicator | `UP` (MySQL) |
+| Disk space, liveness and readiness indicators | `UP` |
+| Swagger UI | Opened successfully; all seven customer endpoints were visible |
+| Swagger authentication | User login completed successfully |
+| Git synchronization | `git push origin main` reported `Everything up-to-date`; working tree was clean |
+
+Health check command (ADMIN credentials required):
+
+```powershell
+curl.exe -u admin:admin123 http://localhost:8080/actuator/health
+```
+
+Swagger UI:
+
+```text
+http://localhost:8080/swagger-ui/index.html
+```
+
+The Docker Compose build and local runtime checks above were completed successfully. The GitHub Actions workflow had passed in an earlier run, but a new workflow run specifically for the latest documentation/performance commit was not separately confirmed during this verification.
+
 ## Run the Application Locally
 
 1. Clone the repository:
